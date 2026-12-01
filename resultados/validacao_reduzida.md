@@ -41,7 +41,7 @@ A distância aos picos esperados é apenas uma verificação descritiva. Bond di
 ## 4. limites da simulação
 
 A tentativa Aer para E0 foi iniciada, mas foi interrompida manualmente antes de produzir contagens. A simulação lógica ideal NumPy não substitui uma distribuição de medições do circuito transpilado. A validação MPS E3 disponível é aproximada e deve ser interpretada à luz da auditoria de distribuição acima.
-O JSON correspondente registra a execução ruidosa E3 como interrompida manualmente, sem contagens. Há um CSV de oito linhas com o mesmo nome-base, mas ele não corresponde ao estado do JSON; sem evidência de proveniência, foi excluído da análise como artefato órfão. Não há uma comparação estatística E0/E3 ideal e ruidosa concluída.
+O JSON correspondente registra a execução ruidosa E3 como interrompida manualmente, sem contagens. Há um CSV de oito linhas com o mesmo nome-base, mas ele contradiz o JSON e não possui log ou metadados que comprovem sua origem. O CSV foi preservado para auditoria, mas é tratado como artefato sem proveniência confirmada e excluído da análise. Não há uma comparação estatística E0/E3 ideal e ruidosa concluída.
 
 ## 5. conclusão
 
