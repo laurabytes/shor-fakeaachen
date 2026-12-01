@@ -7,6 +7,6 @@ Os quatro arquivos recebidos do professor estão nesta pasta:
 - `shor_backends.py` — executores Aer e FakeProvider.
 - `shor_resources.py` — estimativa e verificação de recursos.
 
-As versões adaptadas para os experimentos ficam na raiz (`quantum.py`, `classical.py`, `backends.py` e `resources.py`). O arquivo `shor_original.py` da raiz é o ponto de entrada/compatibilidade usado pelo projeto; não deve ser confundido com os quatro módulos-base listados acima.
+As versões adaptadas para os experimentos ficam na raiz (`quantum.py`, `classical.py`, `backends.py` e `resources.py`). O arquivo `shor_original.py` da raiz é uma cópia literal de `shor_quantum.py`, o módulo que contém a implementação do circuito quântico. Os três módulos auxiliares originais continuam preservados nesta pasta; todos devem acompanhar a entrega.
 
 Os arquivos desta pasta foram mantidos sem alterações. Os quatro estão presentes no repositório.
