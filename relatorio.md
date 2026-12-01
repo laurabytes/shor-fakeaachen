@@ -131,7 +131,7 @@ a simulação ideal NumPy, com 1.024 shots e seed 42, recuperou o período r = 3
 
 a simulação Aer compactada utilizou método Matrix Product State (MPS), bond dimension máximo 16, truncamento 1e-8 e 1.024 shots. foram registrados 975 resultados distintos e frequência máxima 3. apenas 6/1.024 shots ficaram a até uma unidade de contagem dos picos ideais esperados para r=30. na amostra lógica ideal, foram 921/1.024.
 
-apesar de o pós-processamento da amostra MPS ter retornado r=30 e os fatores 7 e 11, a distribuição ficou muito mais dispersa. o resultado é **exploratório e inconclusivo**; não comprova equivalência operacional ou fidelidade do circuito transpilado.
+a amostra MPS de 1.024 shots apresenta distribuição muito dispersa: apenas 6/1.024 resultados ficaram a até uma unidade de contagem dos picos ideais esperados para r=30. Como não há JSON pareado, não é possível reproduzir ou atribuir a essa amostra um período recuperado ou fatores. O resultado é **exploratório e inconclusivo**; não comprova equivalência operacional ou fidelidade do circuito transpilado.
 
 ### simulação ruidosa
 
@@ -172,7 +172,7 @@ A validação foi separada por tipo de execução, de acordo com os arquivos dis
 | E3 ruidoso MPS, 8 shots | `resultados/validacao_compacta/E3_noisy_mps_bond16_shots8.json` | JSON registra interrupção manual e nenhuma contagem produzida | Não há resultado ruidoso concluído |
 | Tentativa Aer E0/E3 | `resultados/validacao_counts.json` | Registra erro `AerError: Invalid option max_qubits` para E0 e E3 | Não produziu contagens ideais ou ruidosas para os circuitos transpilados |
 
-O CSV MPS de 1.024 shots foi conferido: 975 linhas de resultados, total de 1.024 shots e frequência máxima igual a 3. Como não há JSON correspondente no repositório, os números de pós-processamento reportados anteriormente (período e fatores) devem ser tratados como resultados anotados no resumo de validação, mas que não podem ser reproduzidos apenas com o arquivo versionado.
+O CSV MPS de 1.024 shots foi conferido: 975 resultados distintos, soma de 1.024 contagens e frequência máxima igual a 3. Como não há JSON correspondente no repositório, não se atribuem a essa amostra período recuperado nem fatores. Os únicos resultados de fatoração afirmados neste relatório são os da simulação lógica ideal NumPy, documentada separadamente.
 
 Com os arquivos disponíveis, é possível afirmar que a simulação lógica ideal recuperou a fatoração e que existe uma amostra MPS ideal de E3 com 1.024 contagens muito dispersas. Não permite afirmar equivalência estatística entre circuito lógico, E0 e E3, nem sucesso de E3 sob ruído. A execução ruidosa não foi concluída e não há uma comparação equivalente no Aer. Isso limita a validação, mas não significa que a fatoração tenha falhado.
 
