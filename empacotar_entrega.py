@@ -19,8 +19,8 @@ REQUIRED_FILES = (
     "README.md",
 )
 
-EXCLUDED_PARTS = {".git", ".venv", "venv", "__pycache__", ".pytest_cache", ".mypy_cache"}
-EXCLUDED_SUFFIXES = {".pyc", ".pyo"}
+EXCLUDED_PARTS = {".git", ".venv", "venv", "__pycache__", ".pytest_cache", ".mypy_cache", "__MACOSX"}
+EXCLUDED_SUFFIXES = {".pyc", ".pyo", ".zip"}
 
 
 def main() -> int:
@@ -36,7 +36,7 @@ def main() -> int:
 
     files = []
     for path in ROOT.rglob("*"):
-        if not path.is_file() or path == OUTPUT:
+        if not path.is_file() or path == OUTPUT or path.name == ".DS_Store":
             continue
         relative = path.relative_to(ROOT)
         if any(part in EXCLUDED_PARTS for part in relative.parts):
@@ -49,7 +49,20 @@ def main() -> int:
         for path, relative in sorted(files, key=lambda item: str(item[1]).lower()):
             archive.write(path, relative.as_posix())
 
-    print(f"ZIP criado: {OUTPUT.name}")
+    with zipfile.ZipFile(OUTPUT, "r") as archive:
+        corrupt = archive.testzip()
+        names = set(archive.namelist())
+    if corrupt is not None:
+        OUTPUT.unlink(missing_ok=True)
+        print(f"Falha de integridade no ZIP: {corrupt}", file=sys.stderr)
+        return 1
+    missing_in_zip = [name for name in REQUIRED_FILES if name not in names]
+    if missing_in_zip:
+        OUTPUT.unlink(missing_ok=True)
+        print("Arquivos obrigatórios ausentes no ZIP:", ", ".join(missing_in_zip), file=sys.stderr)
+        return 1
+
+    print(f"ZIP criado e verificado: {OUTPUT.name}")
     print(f"Arquivos incluídos: {len(files)}")
     print(f"Tamanho: {OUTPUT.stat().st_size:,} bytes")
     print("Obrigatórios conferidos:", ", ".join(REQUIRED_FILES))
