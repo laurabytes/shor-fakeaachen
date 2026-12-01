@@ -135,7 +135,7 @@ apesar de o pós-processamento da amostra MPS ter retornado r=30 e os fatores 7 
 
 ### simulação ruidosa
 
-o registro JSON da execução ruidosa compactada de E3 indica interrupção manual antes da conclusão e informa que nenhuma contagem foi produzida. existe um CSV de oito linhas com o mesmo nome-base, mas ele não corresponde ao estado registrado no JSON; por falta de evidência que vincule esse CSV a uma execução concluída, ele foi tratado como artefato órfão e não foi usado para afirmar resultados. o modelo ruidoso previsto no script utiliza canais depolarizantes e erro simétrico de leitura derivados do snapshot; não inclui integralmente T1/T2, crosstalk, leakage, drift ou custom noise passes.
+o registro JSON da execução ruidosa compactada de E3 indica interrupção manual antes da conclusão e informa que nenhuma contagem foi produzida. existe um CSV de oito linhas com o mesmo nome-base, mas ele contradiz o JSON e não possui log ou metadados que comprovem sua origem. o CSV foi preservado para auditoria, mas é tratado como artefato sem proveniência confirmada e não foi usado para afirmar resultados. o modelo ruidoso implementado no script utiliza canais depolarizantes e erro simétrico de leitura derivados do snapshot; não inclui integralmente T1/T2, crosstalk, leakage, drift ou custom noise passes.
 
 a simulação Aer de E0 não foi concluída. portanto, não há comparação estatística equivalente entre E0 e E3.
 
