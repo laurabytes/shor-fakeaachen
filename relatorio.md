@@ -167,7 +167,7 @@ a validação lógica ideal e a validação MPS dos circuitos transpilados são 
 
 E3 foi a melhor configuração estrutural entre as execuções concluídas. em relação à referência E0, reduziu profundidade, operações totais e operações 2Q, além de obter o melhor valor da proxy logarítmica. o ganho veio acompanhado de maior tempo de transpilação e maior uso de qubits físicos.
 
-os layouts manuais avaliados não superaram a referência. a simulação lógica ideal recuperou o período e os fatores, mas a validação dos circuitos transpilados permanece inconclusiva devido à dispersão observada na simulação MPS, à amostra ruidosa de apenas 8 shots e à ausência de uma simulação Aer concluída para E0.
+os layouts manuais avaliados não superaram a referência. a simulação lógica ideal recuperou o período e os fatores, mas a validação dos circuitos transpilados permanece exploratória devido à amostra MPS de apenas 8 shots por cenário. A tentativa Aer full-width de E0 não produziu contagens; isso é distinto das execuções MPS compactadas de E0/E3, que foram concluídas, mas não recuperaram fatores.
 
 ## 8. ambiente e reprodutibilidade
 
