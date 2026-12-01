@@ -290,7 +290,7 @@ Os artefatos estão anexados ao workflow **“validacao MPS dos circuitos transp
 
 ## 18. ferramentas auxiliares e apoio computacional
 
-O desenvolvimento foi realizado em Python e Qiskit, com uso das bibliotecas listadas na seção de ambiente. O NumPy foi utilizado na simulação lógica ideal e em operações numéricas; o Qiskit e o Qiskit Aer foram utilizados para construir, transpil ar e simular os circuitos; o NetworkX apoiou a análise da topologia; e o Matplotlib foi utilizado na geração de gráficos. O GitHub Actions foi utilizado para automatizar a matriz de simulações MPS e armazenar os artefatos de execução.
+O desenvolvimento foi realizado em Python e Qiskit, com uso das bibliotecas listadas na seção de ambiente. O NumPy foi utilizado na simulação lógica ideal e em operações numéricas; o Qiskit e o Qiskit Aer foram utilizados para construir, transpilar e simular os circuitos; o NetworkX apoiou a análise da topologia; e o Matplotlib foi utilizado na geração de gráficos. O GitHub Actions foi utilizado para automatizar a matriz de simulações MPS e armazenar os artefatos de execução.
 
 Ferramentas de IA generativa foram utilizadas como apoio auxiliar à revisão textual, organização da documentação, esclarecimento de conceitos e identificação de inconsistências durante a revisão. Essas ferramentas não substituíram a execução do código, não produziram os dados experimentais e não foram tratadas como fonte de resultados. As métricas, contagens, tempos e evidências apresentados foram obtidos dos scripts, arquivos CSV/JSON e artefatos de execução identificados neste relatório. A seleção, conferência e interpretação final dos resultados permanecem sob responsabilidade da autora.
 
