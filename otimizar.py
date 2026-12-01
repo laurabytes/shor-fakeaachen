@@ -208,7 +208,7 @@ def main():
 
     for spec in experiment_specs:
         previous = next((r for r in rows if r.get("experiment_id") == spec["id"]), None)
-        if args.resume and previous and previous.get("status") == "skipped":
+        if args.resume and previous and previous.get("status") == "skipped" and not args.only_experiment:
             print(
                 f"\n[{spec['id']}] Mantido do CSV existente (status=skipped).",
                 flush=True,
