@@ -69,5 +69,7 @@ O script verifica a presença dos arquivos obrigatórios e gera `entrega_shor_fa
 
 ## entrega
 
-O enunciado exige um arquivo ZIP com, no mínimo, `relatorio.pdf`, `shor_original.py`, `shor_otimizado.py`, `resultados.csv`, `requirements.txt` e `README.md`. Inclua também `relatorio.md`, `fontes_professor/` e `resultados/` para que os arquivos e resultados possam ser conferidos.
+O enunciado exige um arquivo ZIP com, no mínimo, `relatorio.pdf`, `shor_original.py`, `shor_otimizado.py`, `resultados.csv`, `requirements.txt` e `README.md`. Inclua também `relatorio.md` e `resultados/` para que os resultados possam ser auditados.
+
+**Conferência obrigatória antes da entrega:** o `shor_original.py` atualmente versionado na raiz é uma implementação adaptada/ampliada, não há no repositório uma cópia identificada e verificável do arquivo original do professor. Compare-o com o material distribuído na disciplina. Se for diferente, inclua o arquivo original sem alterações com o nome exigido pelo enunciado e mova a implementação adaptada para um nome distinto; não apresente uma adaptação como código original.
 
