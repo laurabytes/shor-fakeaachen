@@ -41,3 +41,21 @@ Não dá para afirmar que houve fatoração com ruído, equivalência estatísti
 ## experimentos
 
 E0 é a referência. E1, E2, E3, E4, E6, E7 e E8 são sete experimentos adicionais concluídos, atendendo ao mínimo de seis. E5 permanece na tabela como pulado, sem métricas inventadas.
+
+
+## Atualização: matriz MPS do GitHub Actions (01/12/2026)
+
+Os quatro jobs da matriz terminaram com sucesso. Os artefatos JSON/CSV foram inspecionados diretamente:
+
+| Configuração | Modo | Shots | Qubits compactados | Tempo (s) | Resultados distintos | Período | Fatores | Fatoração |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| E0 | ideal | 8 | 21 | 62,679 | 8 | — | — | não |
+| E0 | ruidoso | 8 | 21 | 412,601 | 8 | — | — | não |
+| E3 | ideal | 8 | 24 | 51,589 | 8 | — | — | não |
+| E3 | ruidoso | 8 | 24 | 655,761 | 8 | 60 (válido no pós-processamento) | — | não |
+
+As quatro execuções usaram Aer MPS, bond dimension máximo 16 e truncamento 1e-8. No E3 ruidoso, o pós-processamento marcou r=60 como válido, mas não recuperou fatores; portanto, não houve fatoração bem-sucedida. O resultado é exploratório: 8 shots são insuficientes para uma conclusão estatística.
+
+O modelo de ruído é simplificado, derivado de `BackendProperties`: erro depolarizante para portas nativas e readout simétrico. Não inclui T1/T2, crosstalk, drift, leakage ou custom noise passes do `NoiseModel.from_backend`. A compactação remove barreiras e fios físicos sem instruções, preservando as operações do circuito transpilado.
+
+E5 permanece pulado, sem métricas. A validação lógica NumPy de 1.024 shots (r=30, fatores 7 e 11) é uma etapa distinta e não deve ser confundida com as quatro simulações MPS de 8 shots.
