@@ -1,0 +1,52 @@
+name: validacao MPS dos circuitos transpilados
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "validar_aer.py"
+      - "ruido.py"
+      - ".github/workflows/validacao-mps.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  aer-mps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        config: [E0, E3]
+        mode: [ideal, noisy]
+    steps:
+      - name: checkout
+        uses: actions/checkout@v4
+
+      - name: configurar python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: executar validacao MPS compactada
+        run: |
+          python validar_aer.py --config "${{ matrix.config }}" --mode "${{ matrix.mode }}" --shots 8 --bond-dimension 16 --truncation-threshold 1e-8
+
+      - name: publicar JSON e contagens
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: validacao-${{ matrix.config }}-${{ matrix.mode }}
+          path: |
+            resultados/validacao_compacta/${{ matrix.config }}_${{ matrix.mode }}_mps_bond16_shots8.json
+            resultados/validacao_compacta/${{ matrix.config }}_${{ matrix.mode }}_mps_bond16_shots8_counts.csv
+          if-no-files-found: warn
+          retention-days: 30
