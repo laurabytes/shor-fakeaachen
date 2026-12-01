@@ -31,8 +31,9 @@ pip install -r requirements.txt
 ## como executar
 
 ```bash
-# Simulação lógica de referência
-python shor_original.py 77 --mode local --quantum --base 30
+# O shor_original.py contém o módulo quântico original do professor (biblioteca).
+# Para reproduzir a execução experimental, use o executor do projeto:
+python shor.py 77 --mode local --quantum --base 30
 
 # Reaproveita resultados salvos; E5 permanece pulado
 python shor_otimizado.py --resume --skip-experiment E5_dense_basic
@@ -71,5 +72,4 @@ O script verifica a presença dos arquivos obrigatórios e gera `entrega_shor_fa
 
 O enunciado exige um arquivo ZIP com, no mínimo, `relatorio.pdf`, `shor_original.py`, `shor_otimizado.py`, `resultados.csv`, `requirements.txt` e `README.md`. Inclua também `relatorio.md` e `resultados/` para que os resultados possam ser auditados.
 
-**Conferência obrigatória antes da entrega:** o `shor_original.py` atualmente versionado na raiz é uma implementação adaptada/ampliada, não há no repositório uma cópia identificada e verificável do arquivo original do professor. Compare-o com o material distribuído na disciplina. Se for diferente, inclua o arquivo original sem alterações com o nome exigido pelo enunciado e mova a implementação adaptada para um nome distinto; não apresente uma adaptação como código original.
-
+**Código-base:** `shor_original.py` é uma cópia literal de `fontes_professor/shor_quantum.py`. Os quatro arquivos enviados pelo professor estão preservados em `fontes_professor/`. Os módulos da raiz `quantum.py`, `classical.py`, `backends.py` e `resources.py` são versões adaptadas usadas pelo executor experimental; em particular, o pós-processamento clássico e o runner Aer não são cópias literais dos módulos originais. Essa distinção é documentada para que o avaliador consiga identificar o código-base e as adaptações.
