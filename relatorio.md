@@ -239,3 +239,29 @@ O circuito lógico original é construído por `build_order_finding_circuit(N=77
 6. O arquivo `shor_original.py` da raiz contém uma implementação adaptada e ampliada (inclui modos local/Aer/IBM e funções auxiliares); a árvore atual não contém, em caminho claramente identificado, uma cópia verificável do arquivo original fornecido pelo professor. Antes da entrega, deve-se conferir a origem com o material distribuído na disciplina e incluir a cópia original sem alterações, mantendo a implementação de pesquisa separada.
 
 Essas limitações são declaradas para não atribuir aos experimentos evidências que não existem. O relatório não afirma validação estatística completa de E0/E3 nem execução em hardware físico.
+
+
+## 14. validação MPS reproduzível no GitHub Actions (01/12/2026)
+
+Após a revisão anterior, foi executada com sucesso a matriz de validação MPS no GitHub Actions para E0 e E3, em modo ideal e ruidoso. Os quatro jobs terminaram com status `completed`; os artefatos JSON e CSV foram baixados e inspecionados. A execução preserva o circuito transpilado, removendo apenas barreiras e fios físicos sem instruções para compactação. O método é `matrix_product_state`, com bond dimension máximo 16, truncamento 1e-8 e 8 shots por configuração.
+
+| configuração | modo | qubits compactados | tempo total (s) | resultados distintos | período recuperado | fatores | sucesso de fatoração |
+|---|---|---:|---:|---:|---:|---|---|
+| E0 | ideal | 21 | 62,679 | 8 | — | — | não |
+| E0 | ruidoso | 21 | 412,601 | 8 | — | — | não |
+| E3 | ideal | 24 | 51,589 | 8 | — | — | não |
+| E3 | ruidoso | 24 | 655,761 | 8 | 60 (marcado válido pelo pós-processamento) | — | não |
+
+**Interpretação:** as quatro execuções concluíram, mas cada uma utilizou somente 8 shots e produziu 8 resultados distintos. Nenhuma recuperou fatores. No E3 ruidoso, o pós-processamento marcou `r=60` como período válido, mas não encontrou fatores; isso não equivale a sucesso de fatoração. O resultado deve ser tratado como evidência exploratória, com amostra muito pequena, não como validação estatística nem como demonstração de quebra/fatoração bem-sucedida.
+
+O modo ruidoso usa um modelo simplificado derivado de `BackendProperties` do snapshot: canal depolarizante para portas nativas e erro simétrico de leitura remapeado aos qubits compactados. O próprio JSON registra que o modelo não inclui relaxação T1/T2, crosstalk, drift, leakage ou os custom noise passes de `NoiseModel.from_backend`. A simulação MPS também é aproximada pelo limite de bond dimension e truncamento.
+
+Os artefatos completos estão anexados ao workflow **“validacao MPS dos circuitos transpilados”**, execução do commit `cddf891`. Eles contêm os quatro JSONs e respectivos CSVs de contagem. A matriz não substitui a validação lógica ideal de 1.024 shots (que recuperou r=30 e fatores 7 e 11); são etapas distintas. Também não altera o status de E5: DENSE/BASIC continua pulado, sem métricas, pois o workflow isolado falhou antes de gerar artefato.
+
+### Limites atualizados da validação
+
+- **Validação lógica ideal:** 1.024 shots; recuperou r=30 e fatores 7 e 11.
+- **MPS ideal/ruidoso E0/E3:** quatro execuções concluídas com 8 shots cada; nenhuma fatoração bem-sucedida.
+- **E3 ruidoso:** o período r=60 foi sinalizado como válido pelo pós-processamento, mas sem fatores recuperados.
+- **E5:** não executado com sucesso; sem métricas.
+- **Escopo:** simulação local Aer/MPS sobre snapshot FakeAachen, não execução em hardware quântico real.
