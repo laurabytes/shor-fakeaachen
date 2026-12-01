@@ -107,7 +107,7 @@ não neste conjunto. E6, E7 e E8 apresentaram profundidade e quantidade de porta
 
 ### 5.3. menor profundidade também significou melhor proxy de fidelidade?
 
-para E3, sim: ele teve a menor profundidade e o melhor log10(proxy) entre as execuções concluídas. isso não estabelece uma relação universal. a proxy é uma aproximação que supõe erros independentes e não representa a probabilidade real de fatoração correta.
+A configuração E3 apresentou simultaneamente a menor profundidade (1.412.349) e o melhor log10(proxy) (-426,295) entre os experimentos concluídos. Entretanto, isso não significa que reduzir profundidade sempre melhore a proxy. O contraexemplo E2 teve profundidade de 1.437.404, menor que E0 (1.765.950), mas sua proxy foi pior: -488,067 contra -444,635. Portanto, a resposta depende da combinação de portas e dos qubits/arestas utilizados, não apenas da profundidade. E4 reforça essa conclusão: manteve exatamente as contagens estruturais de E0, mas sua proxy caiu para -5296,343. A proxy supõe erros independentes e não representa a probabilidade real de fatoração correta.
 
 ### 5.4. qual foi o impacto das operações 2Q e do roteamento?
 
@@ -183,3 +183,48 @@ A documentação oficial do Qiskit descreve `FakeAachen` como um backend fake de
 ## 11. arquivos para entrega
 
 O enunciado pede um arquivo ZIP com `relatorio.pdf`, `shor_original.py`, `shor_otimizado.py`, `resultados.csv`, `requirements.txt` e `README.md`. O repositório contém esses arquivos, além dos módulos-fonte do professor preservados em `fontes_professor/`, dados do snapshot, calibrações, gráficos, circuitos e evidências de validação. A entrega final deve ser compactada como ZIP; o link do GitHub, sozinho, não substitui o arquivo compactado solicitado.
+
+
+## 12. distribuição das portas nativas
+
+O target do snapshot lista `rz`, `sx`, `x`, `cz`, `id`, `measure`, `reset`, `delay` e `if_else`. Nos circuitos compilados desta instância, as contagens efetivamente presentes no CSV são:
+
+| experimento | CZ (2Q) | RZ | SX | X | medida |
+|---|---:|---:|---:|---:|---:|
+| E0 | 602.131 | 738.354 | 1.179.409 | 54 | 14 |
+| E1 | 1.271.527 | 1.313.453 | 2.650.816 | 44.571 | 14 |
+| E2 | 544.979 | 522.755 | 1.093.772 | 10.357 | 14 |
+| E3 | 531.587 | 511.829 | 1.063.965 | 10.194 | 14 |
+| E4 | 602.131 | 738.354 | 1.179.409 | 54 | 14 |
+| E6 | 649.873 | 741.394 | 1.275.853 | 36 | 14 |
+| E7 | 682.258 | 739.609 | 1.336.522 | 24 | 14 |
+| E8 | 638.926 | 749.601 | 1.255.761 | 49 | 14 |
+
+As contagens acima são extraídas de `native_gate_counts_json`; a coluna CZ coincide com `two_qubit_ops`. E5 não possui circuito nem métricas porque foi pulado. A contagem de portas é uma característica do circuito compilado, não uma estimativa isolada de sucesso.
+
+## 13. mapeamento lógico-físico e regiões usadas
+
+O CSV preserva os mapeamentos inicial e final em JSON. Para facilitar a auditoria, o arquivo `resultados/mapeamentos_experimentos.md` apresenta, para cada experimento concluído, a lista de qubits físicos ativos e os pares lógico→físico inicial e final. O número de qubits ativos é maior que 21 em E3, E6, E7 e E8 porque o circuito compilado utiliza fios auxiliares/ancillas ou índices físicos adicionais; a métrica não deve ser confundida com o número de qubits lógicos do circuito original.
+
+O E4 utiliza uma região que inclui a aresta física (109, 110), cujo erro CZ no snapshot é 0,1266617. O erro médio 2Q usado no E4 foi 0,0186105, contra 0,0013318 em E0. Isso explica de forma consistente a degradação acentuada da proxy, apesar de E4 e E0 terem a mesma profundidade, o mesmo total de operações e o mesmo total de operações 2Q. A comparação é compatível com a hipótese de que a região escolhida por SABRE ficou exposta a uma conexão muito ruim; não prova, por si só, qual decisão interna do transpiler causou essa escolha.
+
+## 14. topologia e implicações operacionais
+
+O grafo do snapshot tem 156 vértices e 176 arestas não direcionadas, portanto a conectividade é esparsa em relação a um grafo completo. A topologia impõe restrições de adjacência às portas CZ; quando os qubits lógicos interagem em pares sem conexão física direta, o transpiler precisa adaptar o mapeamento e/ou inserir operações de movimentação equivalentes. O diagrama global está em `resultados/topologia_fakeaachen.png`, com destaque para a região conectada de menor custo de calibração e a região BFS central.
+
+As calibrações também são heterogêneas. No arquivo de arestas, as ligações (19,35) e (149,150) têm erro reportado igual a 1,0; a ligação (109,110) tem 0,1266617 e (29,30) tem 0,1992493. Esses valores tornam inadequado escolher uma região apenas pela proximidade dos índices físicos. Devem ser lidos como dados do snapshot e não como calibração em tempo real. A presença de arestas com erro 1,0 também requer cautela: a proxy ignora instruções cujo erro não está no intervalo [0,1), conforme a implementação de coleta, de modo que valores ausentes ou inválidos não equivalem a erro zero.
+
+## 15. circuitos antes e depois da transpilação
+
+O circuito lógico original é construído por `build_order_finding_circuit(N=77, a=30)` e sua representação textual completa está em `resultados/circuito_logico.txt`. O script também gera prévias textuais limitadas às primeiras 80 instruções para os circuitos transpilados. Essas prévias são recortes ilustrativos, não desenhos integrais do circuito: o circuito transpilado tem mais de dois milhões de operações e não é legível como uma única figura convencional. Para a versão de entrega, devem ser inseridas imagens vetoriais ou PNG de um trecho representativo do circuito lógico e do mesmo trecho após decomposição, com legenda deixando claro o recorte e a escala. Não se deve apresentar a prévia de 80 instruções como se fosse o circuito inteiro.
+
+## 16. limitações que permanecem abertas
+
+1. A validação Aer dos circuitos transpilados não foi concluída: E0/E3 registraram erro de configuração `Invalid option max_qubits`. Isso é falha da chamada ao simulador, não resultado físico.
+2. A amostra E3 MPS ideal de 1.024 shots não tem JSON pareado; não permite reconstruir parâmetros completos nem atribuir período/fatores.
+3. A execução ruidosa MPS foi interrompida e não produziu contagens verificáveis.
+4. O CSV mede SWAPs depois da tradução; por isso não informa SWAPs intermediários nem seu custo pré-decomposição.
+5. As prévias dos circuitos transpilados são recortes de 80 instruções; ainda é necessário gerar figuras legíveis do circuito lógico e de um trecho correspondente após transpilação.
+6. O arquivo `shor_original.py` da raiz contém uma implementação adaptada e ampliada (inclui modos local/Aer/IBM e funções auxiliares); a árvore atual não contém, em caminho claramente identificado, uma cópia verificável do arquivo original fornecido pelo professor. Antes da entrega, deve-se conferir a origem com o material distribuído na disciplina e incluir a cópia original sem alterações, mantendo a implementação de pesquisa separada.
+
+Essas limitações são declaradas para não atribuir aos experimentos evidências que não existem. O relatório não afirma validação estatística completa de E0/E3 nem execução em hardware físico.
