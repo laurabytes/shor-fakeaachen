@@ -32,11 +32,11 @@ As contagens abaixo foram lidas de CSVs existentes; esta rotina não inicia nova
 
 | Arquivo | Shots | Resultados distintos | Maior frequência | Período | Fatores | Próximos a pico r=30 (±1 bin) | % |
 |---|---:|---:|---:|---:|---|---:|---:|
-| E3_ideal_mps_bond16_shots1024_counts.csv | 1024 | 975 | 3 | 30 | [7, 11] | 6 | 0.59% |
+| E3_ideal_mps_bond16_shots1024_counts.csv | 1024 | 975 | 3 | não verificável | não verificável | 6 | 0.59% |
 | E3_ideal_mps_bond16_shots8_counts.csv | 8 | 8 | 1 | None | — | 0 | 0.00% |
 | E3_noisy_mps_bond16_shots8_counts.csv | não contabilizado | — | — | — | — | — | — |
 
-A distância aos picos esperados é apenas uma verificação descritiva. Bond dimension e truncamento limitam a precisão do MPS; recuperar um período no pós-processamento, isoladamente, não comprova que a distribuição foi preservada.
+A distância aos picos esperados é apenas uma verificação descritiva. Bond dimension e truncamento limitam a precisão do MPS. Os valores de período e fatores atribuídos anteriormente à amostra de 1.024 shots não podem ser reproduzidos a partir do repositório porque falta o JSON pareado; por isso, foram retirados desta tabela. Recuperar um período no pós-processamento, isoladamente, não comprova que a distribuição foi preservada.
 
 ## 4. limites da simulação
 
