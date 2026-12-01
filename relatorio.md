@@ -250,7 +250,7 @@ O circuito lógico original é construído por `build_order_finding_circuit(N=77
 4. O modelo ruidoso utilizado na matriz MPS é simplificado e não incorpora T1/T2, crosstalk, drift, leakage ou os custom noise passes de NoiseModel.from_backend.
 5. O CSV mede SWAPs depois da tradução; por isso, não informa necessariamente SWAPs intermediários nem seu custo pré-decomposição.
 6. As prévias textuais dos circuitos transpilados são recortes de 80 instruções; ainda é necessário incluir representações gráficas legíveis do circuito lógico e de um trecho correspondente após transpilação, com a escala/recorte identificados.
-7. A árvore mantém os quatro módulos recebidos como material-base em `fontes_professor/`. O `shor_original.py` da raiz é um executor adaptado, não uma cópia literal de um arquivo único do professor. A entrega deve preservar os quatro arquivos originais sem alterações e identificá-los claramente; não se deve declarar que o executor adaptado é o original.
+7. Os quatro módulos recebidos como material-base permanecem preservados em `fontes_professor/`. Para atender ao nome de arquivo exigido no pacote, `shor_original.py` na raiz foi substituído por uma cópia literal de `fontes_professor/shor_quantum.py`, que contém a implementação do circuito quântico de busca de ordem. Os módulos clássicos, de backend e de recursos originais acompanham a cópia em `fontes_professor/`. As versões adaptadas utilizadas no fluxo experimental permanecem separadas na raiz (`quantum.py`, `classical.py`, `backends.py` e `resources.py`).
 
 Essas limitações são declaradas para não atribuir aos experimentos evidências que não existem. O relatório não afirma validação estatística completa de E0/E3 nem execução em hardware físico.
 
