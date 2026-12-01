@@ -51,15 +51,13 @@ def run_fake(
 ):
     """executa no Aer com a topologia do FakeAachen e ruído opcional."""
     from qiskit_aer import AerSimulator
-    from qiskit_aer.noise import NoiseModel
 
     backend = fake_backend(circuit.num_qubits, backend_name)
     compiled = prepare_for_backend(circuit, backend, seed)
-    simulator = (
-        AerSimulator.from_backend(backend)
-        if noise
-        else AerSimulator.from_backend(backend, noise_model=NoiseModel())
-    )
+    simulator = AerSimulator.from_backend(backend)
+    if not noise:
+        # preserva as basis gates do backend e remove somente o modelo de ruído.
+        simulator.set_options(noise_model=None)
     if progress:
         progress(
             f"FakeAachen: profundidade {compiled.depth()}, "
