@@ -20,7 +20,7 @@
 
 O arquivo `E3_noisy_mps_bond16_shots8_counts.csv` também contém oito contagens, mas o JSON `E3_noisy_mps_bond16_shots8.json` registra `interrupted_by_user` e informa que nenhuma contagem foi produzida. Como os dois artefatos são contraditórios e não há log que comprove a origem do CSV, ele é preservado para auditoria, mas **não é considerado resultado válido nem usado nas conclusões**. Não renomear esse arquivo como evidência de execução concluída.
 
-O relatório anterior registra recuperação de período 30 e fatores 7 e 11 no pós-processamento da amostra de 1.024 shots. Como o JSON correspondente não está versionado, esse registro é mantido como anotação do resumo de validação, mas não é apresentado como totalmente reproduzível a partir dos artefatos atuais.
+Um registro anterior atribuía período 30 e fatores 7 e 11 ao pós-processamento da amostra MPS de 1.024 shots. Como o JSON correspondente não está versionado, essa atribuição não é reproduzível e foi retirada das conclusões. Os fatores 7 e 11 são afirmados somente para a simulação lógica ideal NumPy, cuja evidência está preservada em `resultados/validacao_counts.json`.
 
 ## Separação obrigatória das conclusões
 
