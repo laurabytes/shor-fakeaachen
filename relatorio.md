@@ -47,6 +47,17 @@ foram comparadas as seguintes configurações:
 
 E5 foi mantido no arquivo de resultados, mas foi pulado após a execução anterior ter sido encerrada pelo sistema operacional antes de produzir métricas. não foram estimados valores para E5.
 
+### hipóteses e justificativa dos experimentos
+
+A investigação foi organizada para separar três fatores que podem influenciar a compilação:
+
+- **H1 — nível de otimização:** elevar o nível de otimização pode reduzir profundidade e operações, mas pode aumentar o tempo de compilação e não necessariamente escolher qubits/arestas de menor erro. E1, E2 e E3 comparam os níveis 0, 2 e 3 com a referência E0 no nível 1.
+- **H2 — estratégia de layout/roteamento:** trocar o método automático padrão por SABRE pode alterar a região física escolhida mesmo quando as métricas estruturais permanecem iguais. E4 testa explicitamente layout SABRE e roteamento SABRE.
+- **H3 — escolha e associação de qubits:** uma região conectada com custo de calibração estimado baixo pode melhorar a proxy, mas a ordem de associação dos qubits lógicos também importa. E6 testa o layout manual de menor custo estimado; E7 inverte a associação no mesmo conjunto; E8 testa uma região BFS central como controle espacial.
+- **E5 — DENSE/BASIC:** foi planejado para comparar métodos alternativos, mas não produziu métricas porque a execução anterior foi encerrada antes de concluir. É reportado como pulado, não como resultado negativo.
+
+As hipóteses são investigadas mantendo N=77, a=30, o circuito lógico, a seed 42 e o snapshot do backend. A comparação não isola perfeitamente um fator em todos os pares: E4 altera layout e roteamento ao mesmo tempo; por isso, seus resultados não permitem atribuir causalidade separada a cada método.
+
 as métricas consideradas foram profundidade, operações totais, operações de dois qubits, qubits físicos ativos, tempo de transpilação e proxy independente de erros. o snapshot e as versões utilizadas estão registrados em `resultados/`.
 
 ## 3. caracterização do backend
