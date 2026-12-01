@@ -186,19 +186,33 @@ os comandos de instalação e reprodução estão no `README.md`. os artefatos d
 
 ## 9. arquivos de validação e limites
 
-A validação foi separada por tipo de execução, de acordo com os arquivos disponíveis:
+A validação dos circuitos transpilados foi atualizada com os artefatos da matriz GitHub Actions executada em 01/12/2026 (workflow “validacao MPS dos circuitos transpilados”, run 46567642425, commit `cddf891`). Os quatro jobs terminaram com sucesso e seus JSON/CSV foram baixados e inspecionados. Esses artefatos são a fonte de verdade para a matriz abaixo.
 
-| etapa | arquivo | resultado disponível | limite |
+| etapa | arquivo/evidência | resultado disponível | interpretação |
 |---|---|---|---|
-| Circuito lógico ideal | `resultados/validacao_counts.json` (seção `logical_original_ideal_evidence`) e `resultados/validacao_reduzida.md` | 1.024 shots; período 30; fatores 7 e 11 | Simulação lógica ideal, não é execução Aer do circuito transpilado |
-| E3 ideal MPS, 1.024 shots | `resultados/validacao_compacta/E3_ideal_mps_bond16_shots1024_counts.csv` | CSV contém 975 resultados distintos, soma 1.024 contagens e frequência máxima 3 | Não foi localizado JSON pareado dessa execução; parâmetros e metadados não podem ser conferidos apenas pelo CSV |
-| E3 ideal MPS, 8 shots | `resultados/validacao_compacta/E3_ideal_mps_bond16_shots8.json` | Execução concluída; 8 resultados distintos; nenhum período/fator recuperado | É uma execução separada de apenas 8 shots; não deve ser confundida com o CSV de 1.024 shots |
-| E3 ruidoso MPS, 8 shots | `resultados/validacao_compacta/E3_noisy_mps_bond16_shots8.json` | JSON registra interrupção manual e nenhuma contagem produzida | Não há resultado ruidoso concluído |
-| Tentativa Aer E0/E3 | `resultados/validacao_counts.json` | Registra erro `AerError: Invalid option max_qubits` para E0 e E3 | Não produziu contagens ideais ou ruidosas para os circuitos transpilados |
+| Circuito lógico ideal NumPy | `resultados/validacao_reduzida.json` | 1.024 shots; 141 resultados distintos; r=30; fatores 7 e 11 | Valida o fluxo lógico ideal implementado em NumPy; não é execução Aer do circuito transpilado |
+| E0 ideal MPS | artefato `validacao-E0-ideal` | 8 shots; 8 resultados distintos; 62,679 s; sem período/fatores | Execução concluída, amostra exploratória |
+| E0 ruidoso MPS | artefato `validacao-E0-noisy` | 8 shots; 8 resultados distintos; 412,601 s; sem período/fatores | Execução concluída com modelo de ruído simplificado |
+| E3 ideal MPS | artefato `validacao-E3-ideal` | 8 shots; 8 resultados distintos; 51,589 s; sem período/fatores | Execução concluída, amostra exploratória |
+| E3 ruidoso MPS | artefato `validacao-E3-noisy` | 8 shots; 8 resultados distintos; 655,761 s; r=60 sinalizado como válido; sem fatores | Execução concluída; não houve fatoração |
 
-O CSV MPS de 1.024 shots foi conferido: 975 resultados distintos, soma de 1.024 contagens e frequência máxima igual a 3. Como não há JSON correspondente no repositório, não se atribuem a essa amostra período recuperado nem fatores. Os únicos resultados de fatoração afirmados neste relatório são os da simulação lógica ideal NumPy, documentada separadamente.
+A matriz utilizou Aer com método `matrix_product_state`, bond dimension máximo 16 e truncamento (10^{-8}). Os circuitos foram compactados removendo barreiras e fios físicos sem instruções; as operações do circuito transpilado foram preservadas. E0 utilizou 21 qubits compactados e E3, 24.
 
-Com os arquivos disponíveis, é possível afirmar que a simulação lógica ideal recuperou a fatoração e que existe uma amostra MPS ideal de E3 com 1.024 contagens muito dispersas. Não permite afirmar equivalência estatística entre circuito lógico, E0 e E3, nem sucesso de E3 sob ruído. A execução ruidosa não foi concluída e não há uma comparação equivalente no Aer. Isso limita a validação, mas não significa que a fatoração tenha falhado.
+**Reconciliação de proveniência:** o arquivo versionado anteriormente como `E3_noisy_mps_bond16_shots8.json` registrava uma tentativa local interrompida manualmente. Esse arquivo é anterior à matriz do GitHub Actions e não representa a execução concluída do workflow. Para evitar mistura de execuções, os valores de E3 ruidoso apresentados neste relatório vêm exclusivamente do artefato `validacao-E3-noisy` do run 46567642425. O CSV antigo associado à tentativa interrompida não é usado como evidência da matriz.
+
+A amostra MPS ideal de E3 com 1.024 shots continua sendo um experimento separado: o CSV tem 975 resultados distintos, soma 1.024 contagens e frequência máxima 3, mas não possui JSON pareado no repositório. Por isso, não são atribuídos a essa amostra parâmetros completos, período recuperado ou fatores.
+
+A tentativa Aer full-width registrada em `resultados/validacao_counts.json` também é separada: apresentou o erro `Invalid option max_qubits` e não produziu contagens para E0/E3. Ela não invalida os quatro jobs MPS compactados, que são execuções distintas.
+
+## 9.1. interpretação dos resultados de validação
+
+A evidência permite afirmar que a simulação lógica ideal NumPy recuperou r=30 e os fatores 7 e 11. Nas quatro simulações MPS compactadas de 8 shots, nenhuma configuração recuperou fatores. Em E3 ruidoso, r=60 satisfaz a condição modular registrada pelo pós-processamento, mas (a^{r/2} \bmod N=1); assim, a extração usual não produz fatores próprios. Um período matematicamente válido, isoladamente, não garante fatoração.
+
+Oito shots por configuração são insuficientes para estimar probabilidades de sucesso ou sustentar equivalência estatística entre distribuições. Os quatro resultados MPS devem ser tratados como evidência exploratória de execução e comportamento observado, não como validação estatística conclusiva do circuito.
+
+O modelo ruidoso foi construído a partir de taxas `gate_error` e `readout_error` do snapshot, com canal depolarizante para portas nativas e erro de leitura simétrico remapeado aos qubits compactados. Não inclui relaxação T1/T2, crosstalk, drift, leakage ou os custom noise passes de `NoiseModel.from_backend`. A aproximação MPS também é limitada pelo bond dimension e pelo truncamento.
+
+Em consequência, o relatório distingue: (i) recuperação de fatores na simulação lógica ideal; (ii) execução dos circuitos transpilados por MPS; (iii) comportamento sob o modelo de ruído simplificado; e (iv) probabilidade de sucesso da fatoração. Os dados disponíveis não autorizam afirmar execução em QPU física nem estimar uma taxa confiável de sucesso.
 
 ## 10. identificação do backend
 
@@ -249,14 +263,14 @@ O circuito lógico original é construído por `build_order_finding_circuit(N=77
 3. As quatro execuções MPS da matriz E0/E3 concluíram com 8 shots cada, mas não produziram fatoração bem-sucedida; a amostra é exploratória e pequena.
 4. O modelo ruidoso utilizado na matriz MPS é simplificado e não incorpora T1/T2, crosstalk, drift, leakage ou os custom noise passes de NoiseModel.from_backend.
 5. O CSV mede SWAPs depois da tradução; por isso, não informa necessariamente SWAPs intermediários nem seu custo pré-decomposição.
-6. As prévias textuais dos circuitos transpilados são recortes de 80 instruções; ainda é necessário incluir representações gráficas legíveis do circuito lógico e de um trecho correspondente após transpilação, com a escala/recorte identificados.
+6. As prévias textuais de 80 instruções são recortes ilustrativos, não circuitos completos. O PDF revisado apresenta diagramas esquemáticos do fluxo lógico e de um trecho representativo após transpilação, identificando explicitamente o recorte e as portas nativas; as métricas integrais permanecem nas tabelas e no CSV.
 7. Os quatro módulos recebidos como material-base permanecem preservados em `fontes_professor/`. Para atender ao nome de arquivo exigido no pacote, `shor_original.py` na raiz foi substituído por uma cópia literal de `fontes_professor/shor_quantum.py`, que contém a implementação do circuito quântico de busca de ordem. Os módulos clássicos, de backend e de recursos originais acompanham a cópia em `fontes_professor/`. As versões adaptadas utilizadas no fluxo experimental permanecem separadas na raiz (`quantum.py`, `classical.py`, `backends.py` e `resources.py`).
 
 Essas limitações são declaradas para não atribuir aos experimentos evidências que não existem. O relatório não afirma validação estatística completa de E0/E3 nem execução em hardware físico.
 
 ## 17. validação MPS reproduzível no GitHub Actions (01/12/2026)
 
-A matriz do GitHub Actions concluiu com sucesso para E0 e E3, em modo ideal e ruidoso. Os quatro artefatos JSON/CSV foram inspecionados. A execução utiliza `matrix_product_state`, bond dimension máximo 16, truncamento 1e-8 e 8 shots por configuração. Para compactar os circuitos, são removidas barreiras e linhas físicas sem instruções; as operações do circuito transpilado são preservadas.
+A matriz do GitHub Actions (run 46567642425, commit `cddf891`) concluiu com sucesso para E0 e E3, em modo ideal e ruidoso. Os quatro artefatos JSON/CSV foram baixados e inspecionados diretamente; eles são a fonte de verdade para a tabela abaixo. A execução utiliza `matrix_product_state`, bond dimension máximo 16, truncamento 1e-8 e 8 shots por configuração. Para compactar os circuitos, são removidas barreiras e linhas físicas sem instruções; as operações do circuito transpilado são preservadas.
 
 | configuração | modo | qubits compactados | tempo total (s) | resultados distintos | período sinalizado | fatores | fatoração |
 |---|---|---:|---:|---:|---:|---|---|
@@ -271,4 +285,12 @@ As quatro execuções concluíram tecnicamente, mas 8 shots por configuração c
 
 O modo ruidoso usa um modelo simplificado derivado de `BackendProperties` do snapshot: canal depolarizante para portas nativas e erro simétrico de leitura remapeado aos qubits compactados. O JSON registra que o modelo não inclui relaxação T1/T2, crosstalk, drift, leakage ou os custom noise passes de `NoiseModel.from_backend`. A simulação MPS também é aproximada pelo limite de bond dimension e truncamento.
 
-Os artefatos estão anexados ao workflow **“validacao MPS dos circuitos transpilados”**, execução do commit `cddf891`. A matriz não substitui a validação lógica ideal de 1.024 shots (que recuperou r=30 e fatores 7 e 11); são etapas distintas. E5 continua sem métricas.
+Os artefatos estão anexados ao workflow **“validacao MPS dos circuitos transpilados”**, [execução 46567642425](https://github.com/laurabytes/shor-fakeaachen/actions/runs/46567642425), commit `cddf891`. O JSON versionado anteriormente para E3 ruidoso corresponde a uma tentativa local interrompida e foi superado pelo artefato concluído do workflow; não deve ser usado para contradizer a matriz. A matriz não substitui a validação lógica ideal de 1.024 shots (que recuperou r=30 e fatores 7 e 11); são etapas distintas. E5 continua sem métricas.
+
+
+## 18. ferramentas auxiliares e apoio computacional
+
+O desenvolvimento foi realizado em Python e Qiskit, com uso das bibliotecas listadas na seção de ambiente. O NumPy foi utilizado na simulação lógica ideal e em operações numéricas; o Qiskit e o Qiskit Aer foram utilizados para construir, transpil ar e simular os circuitos; o NetworkX apoiou a análise da topologia; e o Matplotlib foi utilizado na geração de gráficos. O GitHub Actions foi utilizado para automatizar a matriz de simulações MPS e armazenar os artefatos de execução.
+
+Ferramentas de IA generativa foram utilizadas como apoio auxiliar à revisão textual, organização da documentação, esclarecimento de conceitos e identificação de inconsistências durante a revisão. Essas ferramentas não substituíram a execução do código, não produziram os dados experimentais e não foram tratadas como fonte de resultados. As métricas, contagens, tempos e evidências apresentados foram obtidos dos scripts, arquivos CSV/JSON e artefatos de execução identificados neste relatório. A seleção, conferência e interpretação final dos resultados permanecem sob responsabilidade da autora.
+
