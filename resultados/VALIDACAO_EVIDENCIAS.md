@@ -18,6 +18,8 @@
 - JSON de execução pareado: não localizado no repositório.
 - Consequência: não atribuir ao CSV, isoladamente, metadados de execução, tempo, versão, parâmetros MPS ou pós-processamento que não estejam nele.
 
+O arquivo `E3_noisy_mps_bond16_shots8_counts.csv` também contém oito contagens, mas o JSON `E3_noisy_mps_bond16_shots8.json` registra `interrupted_by_user` e informa que nenhuma contagem foi produzida. Como os dois artefatos são contraditórios e não há log que comprove a origem do CSV, ele é preservado para auditoria, mas **não é considerado resultado válido nem usado nas conclusões**. Não renomear esse arquivo como evidência de execução concluída.
+
 O relatório anterior registra recuperação de período 30 e fatores 7 e 11 no pós-processamento da amostra de 1.024 shots. Como o JSON correspondente não está versionado, esse registro é mantido como anotação do resumo de validação, mas não é apresentado como totalmente reproduzível a partir dos artefatos atuais.
 
 ## Separação obrigatória das conclusões
