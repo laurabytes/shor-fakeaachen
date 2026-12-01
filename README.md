@@ -45,7 +45,7 @@ python -m unittest discover -s tests
 python validar_aer.py --config E3 --mode ideal --shots 8
 ```
 
-A amostra E3 MPS ideal de 1.024 shots está preservada como CSV em `resultados/validacao_compacta/`; não há JSON pareado no repositório, por isso, o CSV sozinho não permite conferir todos os detalhes da execução. A execução MPS ideal de 8 shots é outro experimento. A execução ruidosa de 8 shots foi interrompida e não produziu contagens. As tentativas Aer equivalentes para E0/E3 registraram `Invalid option max_qubits`. Consulte `resultados/VALIDACAO_EVIDENCIAS.md` e a seção de limitações do relatório.
+A matriz MPS do GitHub Actions foi concluída para E0 e E3, nos modos ideal e ruidoso, com 8 shots por configuração. Os quatro artefatos JSON/CSV estão disponíveis no workflow `validacao MPS dos circuitos transpilados`; nenhum dos quatro produziu fatores. Em E3 ruidoso, o pós-processamento sinalizou r=60 como válido, mas não recuperou fatores. A amostra MPS de 1.024 shots continua sendo outro experimento exploratório, sem JSON pareado. E5 permanece pulado, sem métricas. Consulte `resultados/VALIDACAO_EVIDENCIAS.md` e a seção de limitações do relatório.
 
 ## arquivos do projeto
 
