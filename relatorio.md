@@ -134,21 +134,34 @@ foram relevantes a topologia com 176 conexões, o conjunto de portas nativas e a
 
 ## 6. validação
 
-### circuito lógico original
+### circuito lógico de referência
 
-a simulação ideal NumPy, com 1.024 shots e seed 42, recuperou o período r = 30 e os fatores 7 e 11. essa etapa valida o fluxo lógico de referência; não é uma execução Aer do circuito transpilado.
+a simulação lógica ideal NumPy, com 1.024 shots e seed 42, recuperou o período r = 30 e os fatores 7 e 11. essa evidência valida o fluxo lógico de referência; não corresponde à execução Aer dos circuitos transpilados.
 
-### circuito transpilado E3 com MPS
+### circuitos transpilados E0 e E3 — validação MPS
 
-a simulação Aer compactada utilizou método Matrix Product State (MPS), bond dimension máximo 16, truncamento 1e-8 e 1.024 shots. foram registrados 975 resultados distintos e frequência máxima 3. apenas 6/1.024 shots ficaram a até uma unidade de contagem dos picos ideais esperados para r=30. na amostra lógica ideal, foram 921/1.024.
+a matriz do GitHub Actions concluiu quatro execuções Aer/MPS, com bond dimension máximo 16, truncamento 1e-8 e 8 shots por configuração:
 
-a amostra MPS de 1.024 shots apresenta distribuição muito dispersa: apenas 6/1.024 resultados ficaram a até uma unidade de contagem dos picos ideais esperados para r=30. Como não há JSON pareado, não é possível reproduzir ou atribuir a essa amostra um período recuperado ou fatores. O resultado é **exploratório e inconclusivo**; não comprova equivalência operacional ou fidelidade do circuito transpilado.
+| configuração | modo | qubits compactados | tempo (s) | resultados distintos | período sinalizado | fatores |
+|---|---|---:|---:|---:|---:|---|
+| E0 | ideal | 21 | 62,679 | 8 | — | — |
+| E0 | ruidoso | 21 | 412,601 | 8 | — | — |
+| E3 | ideal | 24 | 51,589 | 8 | — | — |
+| E3 | ruidoso | 24 | 655,761 | 8 | 60* | — |
 
-### simulação ruidosa
+*em E3 ruidoso, o pós-processamento sinalizou r=60 como período válido, mas não encontrou fatores próprios de 77. portanto, não houve fatoração bem-sucedida.
 
-o registro JSON da execução ruidosa compactada de E3 indica interrupção manual antes da conclusão e informa que nenhuma contagem foi produzida. existe um CSV de oito linhas com o mesmo nome-base, mas ele contradiz o JSON e não possui log ou metadados que comprovem sua origem. o CSV foi preservado para auditoria, mas é tratado como artefato sem proveniência confirmada e não foi usado para afirmar resultados. o modelo ruidoso implementado no script utiliza canais depolarizantes e erro simétrico de leitura derivados do snapshot; não inclui integralmente T1/T2, crosstalk, leakage, drift ou custom noise passes.
+as quatro execuções concluíram tecnicamente, mas 8 shots por configuração constituem uma amostra muito pequena. cada execução produziu 8 resultados distintos. esses resultados são exploratórios e não permitem uma conclusão estatística robusta sobre equivalência ou probabilidade de sucesso da fatoração.
 
-a simulação Aer de E0 não foi concluída. portanto, não há comparação estatística equivalente entre E0 e E3.
+o modo ruidoso utiliza um modelo simplificado derivado das propriedades de calibração do snapshot: canal depolarizante para portas nativas e erro simétrico de leitura remapeado aos qubits compactados. o modelo não inclui relaxação T1/T2, crosstalk, drift, leakage ou os custom noise passes de NoiseModel.from_backend. a simulação MPS também é aproximada pelo limite de bond dimension e truncamento.
+
+### amostra MPS ideal de 1.024 shots
+
+há uma execução exploratória separada de E3 ideal com 1.024 shots, 975 resultados distintos e frequência máxima 3. apenas 6/1.024 medições ficaram a até uma unidade de contagem dos picos ideais esperados para r=30. como não há JSON pareado, não é possível reproduzir integralmente essa execução nem atribuir a ela um período recuperado ou fatores. o resultado permanece inconclusivo e não deve ser confundido com a matriz de 8 shots.
+
+### interpretação e limites
+
+a validação lógica ideal e a validação MPS dos circuitos transpilados são etapas distintas. a primeira recuperou r=30 e os fatores 7 e 11; as quatro simulações MPS de E0/E3 não recuperaram fatores. nenhuma dessas simulações foi executada em hardware quântico físico real.
 
 ## 7. conclusão
 
