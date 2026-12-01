@@ -99,6 +99,14 @@ def make_experiments(low_region, center_region):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed", type=int, default=SEED)
+    parser.add_argument(
+        "--only-experiment",
+        choices=["E0_reference_L1_auto", "E1_L0_auto", "E2_L2_auto", "E3_L3_auto",
+                 "E4_sabre_sabre", "E5_dense_basic", "E6_manual_low_error",
+                 "E7_manual_low_error_reversed", "E8_manual_center"],
+        default=None,
+        help="executa somente o experimento indicado; não recompila referência/recomendado ao final",
+    )
     parser.add_argument("--output", type=Path, default=OUTPUT)
     parser.add_argument(
         "--skip-experiment",
@@ -194,6 +202,9 @@ def main():
             if key in spec:
                 kwargs[key] = spec[key]
         return kwargs
+
+    if args.only_experiment:
+        experiment_specs = [spec for spec in experiment_specs if spec["id"] == args.only_experiment]
 
     for spec in experiment_specs:
         previous = next((r for r in rows if r.get("experiment_id") == spec["id"]), None)
@@ -306,6 +317,19 @@ def main():
     (args.output / "experiment_configurations.json").write_text(
         json.dumps(experiment_specs, indent=2, ensure_ascii=False), encoding="utf-8"
     )
+
+    if args.only_experiment:
+        render_comparison_plots(rows, args.output)
+        write_report(
+            rows,
+            {"name": backend.name, "num_qubits": backend.num_qubits},
+            args.output,
+            N,
+            A,
+            args.seed,
+        )
+        print(f"Execução isolada concluída: {args.only_experiment}", flush=True)
+        return 0
 
     # seleção multicritério por ranking médio; não escolhe apenas menor profundidade.
     valid = [r for r in rows if r["status"] == "ok"]
