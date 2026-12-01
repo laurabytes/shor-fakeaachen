@@ -55,6 +55,18 @@ A amostra E3 MPS ideal de 1.024 shots está preservada como CSV em `resultados/v
 - `resultados/`: snapshot, calibrações, configurações, gráficos, circuitos e evidências.
 - `fontes_professor/`: quatro módulos recebidos como material-base, preservados separadamente dos módulos adaptados da raiz.
 
+## auditoria e empacotamento
+
+Antes de entregar, confira a proveniência das validações em `resultados/VALIDACAO_EVIDENCIAS.md`. Em particular, não trate o CSV ruidoso de 8 linhas como execução concluída: o JSON correspondente registra interrupção manual, então esse CSV está preservado apenas como artefato sem proveniência confirmada. A amostra MPS ideal de 1.024 shots também não tem JSON pareado.
+
+Para gerar o ZIP com os arquivos obrigatórios e os materiais de reprodução:
+
+```bash
+python empacotar_entrega.py
+```
+
+O script verifica a presença dos arquivos obrigatórios e gera `entrega_shor_fakeaachen.zip`. Ele não cria nem substitui o PDF; confira se `relatorio.pdf` corresponde à versão atual de `relatorio.md` antes de enviar.
+
 ## entrega
 
 O enunciado exige um arquivo ZIP com, no mínimo, `relatorio.pdf`, `shor_original.py`, `shor_otimizado.py`, `resultados.csv`, `requirements.txt` e `README.md`. Inclua também `relatorio.md`, `fontes_professor/` e `resultados/` para que os arquivos e resultados possam ser conferidos.
